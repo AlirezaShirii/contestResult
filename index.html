@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stone Pigeon Video Checker</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+    :root{
+      --bg1:#07131f;
+      --bg2:#0b2236;
+      --card:rgba(20,22,48,.72);
+      --card-2:rgba(255,255,255,.06);
+      --line:rgba(255,255,255,.12);
+      --text:#f7f5ff;
+      --muted:#aaa8c2;
+      --purple:#2AABEE;
+      --purple2:#168ACD;
+      --pink:#64C7F5;
+      --green:#51e6b5;
+      --shadow:0 24px 70px rgba(0,0,0,.35);
+    }
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(156,124,255,.24), transparent 28%),
+        radial-gradient(circle at 88% 78%, rgba(255,122,202,.15), transparent 30%),
+        linear-gradient(135deg,var(--bg1),var(--bg2));
+      overflow-x:hidden;
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size:36px 36px;
+      mask-image:linear-gradient(to bottom,black,transparent 90%);
+    }
+    .wrap{
+      width:min(1040px,calc(100% - 28px));
+      margin:0 auto;
+      padding:42px 0 54px;
+      position:relative;
+      z-index:1;
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+      margin-bottom:22px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:13px;
+    }
+    .logo{
+      width:48px;height:48px;
+      border-radius:15px;
+      display:grid;place-items:center;
+      font-weight:900;
+      background:linear-gradient(135deg,var(--purple),var(--pink));
+      box-shadow:0 10px 30px rgba(156,124,255,.35);
+    }
+    .brand h1{
+      font-size:22px;
+      margin:0 0 4px;
+    }
+    .brand p{
+      margin:0;color:var(--muted);font-size:13px;
+    }
+    .user{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.05);
+      border-radius:999px;
+      padding:9px 14px;
+      color:#ddd7ff;
+      font-size:13px;
+      white-space:nowrap;
+    }
+    .panel{
+      border:1px solid var(--line);
+      background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+      backdrop-filter:blur(18px);
+      border-radius:26px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .panel-head{
+      padding:22px 24px 18px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .panel-head h2{margin:0;font-size:16px;}
+    .panel-head span{color:var(--muted);font-size:12px;}
+    .editor{padding:22px;}
+    textarea{
+      width:100%;
+      min-height:360px;
+      resize:vertical;
+      border:1px solid rgba(255,255,255,.11);
+      outline:none;
+      border-radius:20px;
+      padding:20px;
+      color:#fff;
+      background:rgba(4,5,18,.52);
+      font:14px/1.7 Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);
+      transition:.25s;
+    }
+    textarea:focus{
+      border-color:rgba(156,124,255,.7);
+      box-shadow:0 0 0 4px rgba(156,124,255,.11);
+    }
+    textarea::placeholder{color:#706e86;}
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      margin-top:14px;
+    }
+    .btns{display:flex;gap:10px;flex-wrap:wrap;}
+    button{
+      border:0;
+      cursor:pointer;
+      font-family:inherit;
+      transition:.2s ease;
+    }
+    .primary{
+      padding:12px 20px;
+      border-radius:14px;
+      color:white;
+      font-weight:800;
+      background:linear-gradient(135deg,var(--purple2),var(--purple));
+      box-shadow:0 10px 26px rgba(111,85,255,.3);
+    }
+    .primary:hover{transform:translateY(-2px);}
+    .ghost{
+      padding:12px 16px;
+      border-radius:14px;
+      color:#d7d3e8;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--line);
+    }
+    .ghost:hover{background:rgba(255,255,255,.09);}
+    .charcount{color:var(--muted);font-size:12px;}
+    .links-box{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+    }
+    .link-chip{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.035);
+      border-radius:15px;
+      padding:12px 14px;
+      min-width:0;
+    }
+    .link-chip b{
+      display:block;
+      font-size:12px;
+      color:#dcd7f5;
+      margin-bottom:6px;
+    }
+    .link-chip code{
+      display:block;
+      color:#8e8aa7;
+      direction:ltr;
+      text-align:left;
+      font-size:10px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+
+    /* Modal */
+    .overlay{
+      position:fixed;
+      inset:0;
+      display:grid;
+      place-items:center;
+      padding:20px;
+      background:rgba(4,5,15,.72);
+      backdrop-filter:blur(12px);
+      opacity:0;
+      visibility:hidden;
+      transition:.25s;
+      z-index:30;
+    }
+    .overlay.show{opacity:1;visibility:visible;}
+    .modal{
+      width:min(620px,100%);
+      border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(180deg,rgba(30,31,65,.97),rgba(14,15,35,.98));
+      border-radius:28px;
+      box-shadow:0 35px 100px rgba(0,0,0,.58);
+      transform:translateY(14px) scale(.98);
+      transition:.25s;
+      overflow:hidden;
+    }
+    .overlay.show .modal{transform:none;}
+    .modal-top{
+      padding:22px 22px 16px;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:15px;
+      border-bottom:1px solid var(--line);
+    }
+    .modal-top h3{margin:0 0 5px;font-size:19px;}
+    .modal-top p{margin:0;color:var(--muted);font-size:12px;}
+    .close{
+      width:38px;height:38px;border-radius:12px;
+      color:white;font-size:23px;
+      background:rgba(255,255,255,.07);
+      border:1px solid var(--line);
+    }
+    .summary{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      padding:18px 20px 0;
+    }
+    .sum-card{
+      border-radius:18px;
+      padding:16px;
+      background:linear-gradient(135deg,rgba(156,124,255,.18),rgba(255,122,202,.08));
+      border:1px solid rgba(156,124,255,.23);
+    }
+    .sum-card small{display:block;color:#b8b3ce;margin-bottom:4px;}
+    .sum-card strong{font-size:30px;}
+    .results{
+      padding:14px 20px 20px;
+      display:grid;
+      gap:10px;
+    }
+    .row{
+      display:grid;
+      grid-template-columns:46px 1fr;
+      gap:12px;
+      align-items:center;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      border-radius:16px;
+      padding:12px;
+    }
+    .badge{
+      height:46px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      font-size:18px;
+      font-weight:900;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--line);
+    }
+    .badge.hit{
+      color:#06150f;
+      background:var(--green);
+      border-color:transparent;
+    }
+    .row h4{margin:0 0 5px;font-size:13px;}
+    .row p{
+      margin:0;
+      direction:ltr;text-align:left;
+      color:#8f8ba6;font-size:10px;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    }
+    .notice{
+      margin:0 20px 20px;
+      padding:12px 14px;
+      border-radius:14px;
+      font-size:12px;
+      line-height:1.8;
+      color:#c8c4d9;
+      background:rgba(81,230,181,.08);
+      border:1px solid rgba(81,230,181,.14);
+    }
+
+    /* Result states */
+    .modal{
+      position:relative;
+      isolation:isolate;
+    }
+    .modal::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      z-index:-2;
+      opacity:0;
+      transition:.3s ease;
+    }
+    .modal::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      z-index:-1;
+      opacity:0;
+      pointer-events:none;
+    }
+
+    .modal.success{
+      border-color:rgba(89,255,181,.36);
+      box-shadow:0 35px 100px rgba(0,0,0,.58),0 0 45px rgba(56,239,125,.16);
+    }
+    .modal.success::before{
+      opacity:1;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(118,255,189,.22), transparent 30%),
+        radial-gradient(circle at 85% 90%, rgba(0,255,153,.18), transparent 36%),
+        linear-gradient(120deg,#072719,#0d4b30,#0b6b3c,#0d4b30,#072719);
+      background-size:100% 100%,100% 100%,300% 300%;
+      animation:greenFlow 5s ease-in-out infinite;
+    }
+    .modal.success::after{
+      opacity:.42;
+      background:
+        linear-gradient(115deg, transparent 15%, rgba(255,255,255,.10) 35%, transparent 55%);
+      background-size:220% 100%;
+      animation:shineSweep 3s linear infinite;
+    }
+    .modal.success .sum-card{
+      background:linear-gradient(135deg,rgba(87,255,174,.20),rgba(16,133,75,.16));
+      border-color:rgba(91,255,178,.28);
+    }
+    .modal.success .notice{
+      color:#d8ffea;
+      background:rgba(58,255,154,.09);
+      border-color:rgba(91,255,178,.22);
+    }
+
+    .modal.error{
+      border-color:rgba(255,95,111,.38);
+      box-shadow:0 35px 100px rgba(0,0,0,.58),0 0 45px rgba(255,52,73,.12);
+    }
+    .modal.error::before{
+      opacity:1;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255,103,118,.15), transparent 30%),
+        linear-gradient(135deg,#2a0b10,#49131b,#2a0b10);
+    }
+    .modal.error .sum-card{
+      background:linear-gradient(135deg,rgba(255,78,99,.18),rgba(118,19,32,.16));
+      border-color:rgba(255,95,111,.25);
+    }
+    .modal.error .notice{
+      color:#ffd9de;
+      background:rgba(255,74,95,.08);
+      border-color:rgba(255,95,111,.18);
+    }
+
+    .winner-banner{
+      display:none;
+      margin:18px 20px 0;
+      padding:17px 18px;
+      border-radius:18px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+      border:1px solid rgba(124,255,191,.24);
+      background:linear-gradient(120deg,rgba(11,95,56,.72),rgba(27,168,92,.58),rgba(11,95,56,.72));
+      background-size:250% 250%;
+      animation:greenFlow 4s ease infinite;
+    }
+    .modal.success .winner-banner{display:block;}
+    .winner-banner strong{
+      display:block;
+      font-size:21px;
+      margin-bottom:5px;
+      text-shadow:0 2px 18px rgba(0,0,0,.22);
+    }
+    .winner-banner span{
+      color:#d9ffea;
+      font-size:12px;
+    }
+    .winner-banner::before{
+      content:"";
+      position:absolute;
+      inset:-60% -30%;
+      background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.16) 50%,transparent 58%);
+      transform:rotate(8deg);
+      animation:shineSweep 2.3s linear infinite;
+    }
+
+    .confetti-layer{
+      position:absolute;
+      inset:0;
+      overflow:hidden;
+      pointer-events:none;
+      z-index:12;
+      display:none;
+    }
+    .modal.success .confetti-layer{display:block;}
+    .confetti{
+      position:absolute;
+      top:-24px;
+      width:10px;
+      height:16px;
+      border-radius:2px;
+      animation:confettiFall linear forwards;
+      opacity:.95;
+    }
+
+    @keyframes greenFlow{
+      0%{background-position:0% 50%;}
+      50%{background-position:100% 50%;}
+      100%{background-position:0% 50%;}
+    }
+    @keyframes shineSweep{
+      0%{background-position:220% 0;}
+      100%{background-position:-220% 0;}
+    }
+    @keyframes confettiFall{
+      0%{
+        transform:translate3d(0,-30px,0) rotate(0deg);
+        opacity:0;
+      }
+      8%{opacity:1;}
+      100%{
+        transform:translate3d(var(--drift),680px,0) rotate(var(--spin));
+        opacity:.9;
+      }
+    }
+
+    @media(max-width:700px){
+      .wrap{padding-top:24px}
+      .topbar{align-items:flex-start;flex-direction:column}
+      .links-box{grid-template-columns:1fr}
+      .summary{grid-template-columns:1fr}
+      textarea{min-height:320px}
+      .panel-head{align-items:flex-start;flex-direction:column}
+    }
+  
+    /* Compact Telegram overrides */
+    .tg-logo{
+      color:#fff;
+      background:linear-gradient(135deg,#38BDF8,#229ED9 58%,#168ACD) !important;
+      box-shadow:0 10px 30px rgba(34,158,217,.34) !important;
+    }
+    .user{
+      border-color:rgba(78,190,244,.20) !important;
+      background:rgba(42,171,238,.08) !important;
+      color:#cfefff !important;
+    }
+    .panel{
+      border-color:rgba(80,190,245,.15) !important;
+      background:linear-gradient(180deg,rgba(31,77,112,.22),rgba(9,26,42,.38)) !important;
+    }
+    .primary{
+      background:linear-gradient(135deg,#168ACD,#2AABEE) !important;
+      box-shadow:0 10px 26px rgba(34,158,217,.28) !important;
+    }
+    textarea:focus{
+      border-color:rgba(42,171,238,.72) !important;
+      box-shadow:0 0 0 4px rgba(42,171,238,.11) !important;
+    }
+    .links-box{
+      grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+    .link-chip{
+      background:linear-gradient(180deg,rgba(42,171,238,.055),rgba(255,255,255,.025)) !important;
+      border-color:rgba(72,180,236,.13) !important;
+    }
+    .modal{
+      width:min(480px,calc(100vw - 24px)) !important;
+      max-height:min(78vh,590px) !important;
+      overflow:auto !important;
+      border-radius:20px !important;
+    }
+    .modal-top{
+      padding:14px 16px 11px !important;
+      gap:8px !important;
+      position:sticky;
+      top:0;
+      z-index:20;
+      backdrop-filter:blur(16px);
+      background:rgba(10,25,40,.78);
+    }
+    .modal-top h3{font-size:16px !important;margin-bottom:2px !important}
+    .modal-top p{font-size:10px !important}
+    .close{
+      width:32px !important;height:32px !important;border-radius:10px !important;font-size:18px !important;
+    }
+    .winner-banner{
+      margin:10px 12px 0 !important;
+      padding:10px 12px !important;
+      border-radius:14px !important;
+    }
+    .winner-banner strong{font-size:15px !important;margin-bottom:2px !important}
+    .winner-banner span{font-size:10px !important}
+    .summary{
+      gap:7px !important;
+      padding:10px 12px 0 !important;
+    }
+    .sum-card{
+      padding:10px !important;
+      border-radius:13px !important;
+    }
+    .sum-card small{font-size:9px !important}
+    .sum-card strong{font-size:22px !important}
+    .results{
+      padding:8px 12px 12px !important;
+      gap:7px !important;
+    }
+    .row{
+      grid-template-columns:34px 1fr !important;
+      gap:9px !important;
+      padding:8px 9px !important;
+      border-radius:12px !important;
+    }
+    .badge{
+      height:34px !important;
+      border-radius:10px !important;
+      font-size:14px !important;
+    }
+    .row h4{font-size:11px !important;margin-bottom:2px !important}
+    .row p{font-size:8px !important}
+    .notice{
+      margin:0 12px 12px !important;
+      padding:8px 10px !important;
+      border-radius:11px !important;
+      font-size:9px !important;
+    }
+    .modal.success::before{
+      background:
+        radial-gradient(circle at 20% 10%, rgba(111,255,192,.17), transparent 30%),
+        radial-gradient(circle at 85% 90%, rgba(34,158,217,.16), transparent 36%),
+        linear-gradient(120deg,#063c2a,#0a6a49,#159a68,#0a6a49,#063c2a) !important;
+      background-size:100% 100%,100% 100%,300% 300% !important;
+    }
+    .winner-banner{
+      background:linear-gradient(120deg,#087549,#14a06a,#0c8c5a,#087549) !important;
+      background-size:260% 260% !important;
+    }
+    @media(max-width:700px){
+      .links-box{grid-template-columns:1fr !important}
+      .modal{max-height:84vh !important}
+    }
+
+  
+    /* Fit whole page into one viewport */
+    html, body{
+      height:100%;
+    }
+    body{
+      overflow:hidden !important;
+    }
+    .wrap{
+      height:100vh;
+      width:min(1000px,calc(100% - 24px)) !important;
+      padding:18px 0 18px !important;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+    }
+    .topbar{
+      margin-bottom:12px !important;
+      gap:12px !important;
+    }
+    .logo{
+      width:42px !important;
+      height:42px !important;
+      border-radius:13px !important;
+    }
+    .brand h1{
+      font-size:19px !important;
+      margin-bottom:2px !important;
+    }
+    .brand p{
+      font-size:11px !important;
+    }
+    .user{
+      padding:7px 12px !important;
+      font-size:11px !important;
+    }
+    .panel{
+      border-radius:22px !important;
+    }
+    .panel-head{
+      padding:13px 18px 11px !important;
+    }
+    .panel-head h2{
+      font-size:14px !important;
+    }
+    .panel-head span{
+      font-size:10px !important;
+    }
+    .editor{
+      padding:14px 16px 15px !important;
+    }
+    textarea{
+      min-height:0 !important;
+      height:210px !important;
+      max-height:210px !important;
+      resize:none !important;
+      padding:15px !important;
+      border-radius:16px !important;
+      font-size:12px !important;
+      line-height:1.8 !important;
+    }
+    .actions{
+      margin-top:10px !important;
+    }
+    .primary,
+    .ghost{
+      padding:9px 14px !important;
+      border-radius:12px !important;
+      font-size:11px !important;
+    }
+    .charcount{
+      font-size:10px !important;
+    }
+    .links-box{
+      margin-top:10px !important;
+      gap:8px !important;
+    }
+    .link-chip{
+      padding:9px 11px !important;
+      border-radius:12px !important;
+    }
+    .link-chip b{
+      font-size:10px !important;
+      margin-bottom:4px !important;
+    }
+    .link-chip code{
+      font-size:8px !important;
+    }
+
+    /* Gray-out missing videos in winner state */
+    .modal.success .row.missing{
+      background:rgba(160,170,180,.08) !important;
+      border-color:rgba(180,190,200,.10) !important;
+      opacity:.48;
+      filter:grayscale(1);
+    }
+    .modal.success .row.missing .badge{
+      background:rgba(180,190,200,.10) !important;
+      color:#9aa4ae !important;
+      border-color:rgba(180,190,200,.12) !important;
+    }
+    .modal.success .row.missing h4{
+      color:#aeb6bd !important;
+    }
+    .modal.success .row.missing p{
+      color:#77818b !important;
+    }
+
+    @media(max-height:760px){
+      .wrap{
+        padding:10px 0 !important;
+      }
+      .topbar{
+        margin-bottom:8px !important;
+      }
+      textarea{
+        height:170px !important;
+        max-height:170px !important;
+      }
+      .panel-head{
+        padding:10px 16px 9px !important;
+      }
+      .editor{
+        padding:11px 14px 12px !important;
+      }
+      .links-box{
+        margin-top:8px !important;
+      }
+    }
+
+    @media(max-width:700px){
+      body{
+        overflow:auto !important;
+      }
+      .wrap{
+        height:auto !important;
+        min-height:100vh;
+        justify-content:flex-start;
+      }
+      textarea{
+        height:190px !important;
+        max-height:190px !important;
+      }
+    }
+
+  
+    /* Missing videos: full-visibility neutral gray state */
+    .modal.success .row.missing{
+      background:linear-gradient(180deg,#34383d,#2b2f34) !important;
+      border-color:#4b5158 !important;
+      opacity:1 !important;
+      filter:none !important;
+      box-shadow:none !important;
+    }
+    .modal.success .row.missing .badge{
+      background:#4a5057 !important;
+      color:#f0f2f4 !important;
+      border-color:#5d646c !important;
+    }
+    .modal.success .row.missing h4{
+      color:#eceff2 !important;
+    }
+    .modal.success .row.missing p{
+      color:#aeb4ba !important;
+    }
+
+  
+    /* Custom Telegram-themed scrollbars */
+    textarea,
+    .modal{
+      scrollbar-width:thin;
+      scrollbar-color:#2AABEE rgba(10,28,44,.82);
+    }
+
+    textarea::-webkit-scrollbar,
+    .modal::-webkit-scrollbar{
+      width:10px;
+    }
+
+    textarea::-webkit-scrollbar-track,
+    .modal::-webkit-scrollbar-track{
+      background:rgba(8,24,38,.88);
+      border-radius:999px;
+      margin:6px 0;
+    }
+
+    textarea::-webkit-scrollbar-thumb,
+    .modal::-webkit-scrollbar-thumb{
+      background:linear-gradient(180deg,#4FC3F7 0%,#2AABEE 48%,#168ACD 100%);
+      border-radius:999px;
+      border:2px solid rgba(8,24,38,.88);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.10),
+        0 0 8px rgba(42,171,238,.24);
+    }
+
+    textarea::-webkit-scrollbar-thumb:hover,
+    .modal::-webkit-scrollbar-thumb:hover{
+      background:linear-gradient(180deg,#6DD2FF 0%,#35B7F2 48%,#1A96D7 100%);
+    }
+
+    textarea::-webkit-scrollbar-corner,
+    .modal::-webkit-scrollbar-corner{
+      background:transparent;
+    }
+
+  
+    /* English modern polish */
+    body{
+      letter-spacing:-0.01em;
+    }
+    .brand h1,
+    .panel-head h2,
+    .modal-top h3,
+    .winner-banner strong,
+    button,
+    .sum-card strong{
+      font-weight:700;
+    }
+    .brand p,
+    .panel-head span,
+    .charcount,
+    .row p,
+    .sum-card small{
+      font-weight:500;
+    }
+    .summary{
+      grid-template-columns:1fr !important;
+    }
+    .sum-card{
+      text-align:center;
+    }
+
+    /* Missing videos: clear red state, not disabled */
+    .modal.success .row.missing{
+      background:linear-gradient(180deg,#5a2a2f,#492126) !important;
+      border-color:#865057 !important;
+      opacity:1 !important;
+      filter:none !important;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.015) !important;
+    }
+    .modal.success .row.missing .badge{
+      background:#7b454b !important;
+      color:#fff7f7 !important;
+      border-color:#936067 !important;
+    }
+    .modal.success .row.missing h4{
+      color:#fff5f5 !important;
+    }
+    .modal.success .row.missing p{
+      color:#d8b8bb !important;
+    }
+
+    /* Better LTR alignment */
+    .row p{
+      direction:ltr !important;
+      text-align:left !important;
+    }
+    textarea{
+      direction:ltr;
+      text-align:left;
+    }
+
+  
+    .winner-only{
+      display:block !important;
+      font-size:32px !important;
+      line-height:1.1 !important;
+      font-weight:800 !important;
+      letter-spacing:-0.03em !important;
+      text-align:center !important;
+      margin:2px 0 !important;
+    }
+
+  
+    /* Winner / loser status icons */
+    .badge{
+      font-size:0 !important;
+    }
+    .badge::before{
+      display:block;
+      font-size:20px;
+      line-height:1;
+      font-weight:800;
+    }
+    .badge.hit::before{
+      content:"✓";
+      color:#ffffff;
+      text-shadow:0 1px 8px rgba(0,0,0,.16);
+    }
+    .row.missing .badge::before{
+      content:"×";
+      color:#ffffff;
+      font-size:23px;
+      text-shadow:0 1px 8px rgba(0,0,0,.12);
+    }
+
+  
+    /* FINAL LIGHT TELEGRAM PASTEL OVERRIDES */
+    :root{
+      --bg1:#f8fcff !important;
+      --bg2:#eaf7ff !important;
+      --text:#17364d !important;
+      --muted:#7895a9 !important;
+      --line:rgba(34,158,217,.14) !important;
+      --shadow:0 20px 55px rgba(68,132,171,.13) !important;
+    }
+
+    body{
+      color:#17364d !important;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(98,193,241,.20), transparent 28%),
+        radial-gradient(circle at 88% 84%, rgba(173,224,250,.34), transparent 31%),
+        linear-gradient(135deg,#fcfeff 0%,#f3faff 48%,#eaf7ff 100%) !important;
+    }
+
+    body::before{
+      background-image:
+        linear-gradient(rgba(42,171,238,.035) 1px, transparent 1px),
+        linear-gradient(90deg,rgba(42,171,238,.035) 1px, transparent 1px) !important;
+      opacity:.65 !important;
+    }
+
+    .brand h1,
+    .panel-head h2{
+      color:#173e59 !important;
+    }
+
+    .brand p,
+    .panel-head span,
+    .charcount{
+      color:#7c98aa !important;
+    }
+
+    .user{
+      color:#238fc6 !important;
+      background:rgba(255,255,255,.78) !important;
+      border-color:rgba(34,158,217,.15) !important;
+      box-shadow:0 8px 22px rgba(69,137,179,.08) !important;
+    }
+
+    .panel{
+      background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(247,252,255,.90)) !important;
+      border-color:rgba(34,158,217,.13) !important;
+      box-shadow:0 22px 55px rgba(70,135,175,.12) !important;
+    }
+
+    .panel-head{
+      background:linear-gradient(90deg,rgba(42,171,238,.065),rgba(255,255,255,.24)) !important;
+      border-bottom-color:rgba(34,158,217,.10) !important;
+    }
+
+    textarea{
+      color:#17364d !important;
+      background:linear-gradient(180deg,#fafdff,#f2f9fe) !important;
+      border-color:rgba(34,158,217,.14) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 24px rgba(71,139,180,.055) !important;
+    }
+
+    textarea::placeholder{
+      color:#9bb2c2 !important;
+    }
+
+    textarea:focus{
+      border-color:rgba(42,171,238,.46) !important;
+      box-shadow:0 0 0 4px rgba(42,171,238,.08),0 10px 26px rgba(68,145,190,.07) !important;
+    }
+
+    .ghost{
+      color:#52738a !important;
+      background:#eef8fe !important;
+      border-color:rgba(34,158,217,.12) !important;
+    }
+
+    .link-chip{
+      background:linear-gradient(180deg,#f9fdff,#eef8fe) !important;
+      border-color:rgba(34,158,217,.11) !important;
+      box-shadow:0 8px 18px rgba(69,136,177,.045) !important;
+    }
+
+    .link-chip b{
+      color:#2c5c79 !important;
+    }
+
+    .link-chip code{
+      color:#7f9db0 !important;
+    }
+
+    .overlay{
+      background:rgba(214,235,248,.65) !important;
+      backdrop-filter:blur(10px) saturate(110%) !important;
+    }
+
+    .modal{
+      color:#17364d !important;
+      background:linear-gradient(180deg,#ffffff,#f5fbff) !important;
+      border-color:rgba(34,158,217,.14) !important;
+      box-shadow:0 30px 80px rgba(74,133,169,.20) !important;
+    }
+
+    .modal-top{
+      background:rgba(249,253,255,.96) !important;
+      border-bottom-color:rgba(34,158,217,.10) !important;
+    }
+
+    .modal-top h3{
+      color:#174862 !important;
+      font-weight:800 !important;
+      letter-spacing:-.025em !important;
+    }
+
+    .close{
+      color:#4e7891 !important;
+      background:#edf8ff !important;
+      border-color:rgba(34,158,217,.12) !important;
+    }
+
+    .sum-card{
+      text-align:center !important;
+      background:linear-gradient(135deg,#eaf8ff,#f5fbff) !important;
+      border-color:rgba(34,158,217,.12) !important;
+    }
+
+    .sum-card small{
+      color:#7898ac !important;
+    }
+
+    .sum-card strong{
+      color:#1b95d1 !important;
+    }
+
+    .modal.success{
+      border-color:rgba(58,190,127,.20) !important;
+      box-shadow:0 30px 80px rgba(62,157,116,.14) !important;
+    }
+
+    .modal.success::before{
+      background:
+        radial-gradient(circle at 20% 8%, rgba(190,248,218,.50), transparent 34%),
+        radial-gradient(circle at 86% 90%, rgba(192,236,255,.46), transparent 36%),
+        linear-gradient(120deg,#f5fff9,#eafaf2,#effcff,#eafaf2,#f5fff9) !important;
+      background-size:100% 100%,100% 100%,300% 300% !important;
+    }
+
+    .winner-banner{
+      background:linear-gradient(120deg,#e6f9ef,#d6f4e5,#e9fbf3,#e6f9ef) !important;
+      background-size:260% 260% !important;
+      border-color:rgba(51,181,120,.15) !important;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.68) !important;
+    }
+
+    .winner-only{
+      font-family:"Avenir Next","Trebuchet MS","Segoe UI",Arial,sans-serif !important;
+      font-size:38px !important;
+      font-weight:900 !important;
+      letter-spacing:-0.055em !important;
+      color:#168b5d !important;
+      text-shadow:0 1px 0 rgba(255,255,255,.95),0 8px 22px rgba(30,151,101,.12) !important;
+    }
+
+    .modal.success .row.found{
+      background:linear-gradient(180deg,#effcf5,#e7f8ef) !important;
+      border-color:#c9ead9 !important;
+    }
+
+    .modal.success .row.found h4{
+      color:#2b6e53 !important;
+    }
+
+    .modal.success .row.found p{
+      color:#729b87 !important;
+    }
+
+    .badge.hit{
+      background:#58c995 !important;
+      border-color:#48b985 !important;
+      color:#fff !important;
+    }
+
+    .modal.success .row.missing,
+    .modal.error .row{
+      background:linear-gradient(180deg,#fff4f5,#fdebed) !important;
+      border-color:#f1cdd1 !important;
+      box-shadow:none !important;
+    }
+
+    .modal.success .row.missing .badge,
+    .modal.error .row .badge{
+      background:#ea8c95 !important;
+      border-color:#df7f89 !important;
+      color:#fff !important;
+    }
+
+    .modal.success .row.missing h4,
+    .modal.error .row h4{
+      color:#87545a !important;
+    }
+
+    .modal.success .row.missing p,
+    .modal.error .row p{
+      color:#b08388 !important;
+    }
+
+    .modal.error{
+      border-color:rgba(230,137,147,.20) !important;
+      box-shadow:0 30px 80px rgba(176,105,114,.12) !important;
+    }
+
+    .modal.error::before{
+      background:
+        radial-gradient(circle at 18% 12%,rgba(255,216,220,.34),transparent 32%),
+        linear-gradient(135deg,#fffafa,#fff3f4,#fff9fa) !important;
+    }
+
+    textarea,
+    .modal{
+      scrollbar-color:#67c4ef #e8f6fd !important;
+    }
+
+    textarea::-webkit-scrollbar-track,
+    .modal::-webkit-scrollbar-track{
+      background:#e8f6fd !important;
+    }
+
+    textarea::-webkit-scrollbar-thumb,
+    .modal::-webkit-scrollbar-thumb{
+      background:linear-gradient(180deg,#8bd7f7,#5fc4ed,#3baddf) !important;
+      border:2px solid #e8f6fd !important;
+      box-shadow:none !important;
+    }
+
+  
+    /* TELEGRAM CONTEST POPUP - FINAL OVERRIDES */
+    .overlay{
+      background:rgba(225,241,250,.72) !important;
+      backdrop-filter:blur(11px) saturate(112%) !important;
+    }
+
+    .modal,
+    .modal.success,
+    .modal.error{
+      background:
+        radial-gradient(circle at 12% 5%,rgba(255,255,255,.58),transparent 31%),
+        linear-gradient(145deg,#d7f0fc 0%,#cceafb 46%,#dff4fd 100%) !important;
+      border:1px solid rgba(34,158,217,.22) !important;
+      box-shadow:
+        0 26px 72px rgba(38,126,176,.20),
+        inset 0 1px 0 rgba(255,255,255,.75) !important;
+    }
+
+    .modal::before,
+    .modal.success::before,
+    .modal.error::before{
+      opacity:0 !important;
+      animation:none !important;
+      background:none !important;
+    }
+
+    .modal::after,
+    .modal.success::after,
+    .modal.error::after{
+      opacity:0 !important;
+      animation:none !important;
+    }
+
+    .modal-top{
+      background:rgba(183,226,247,.68) !important;
+      border-bottom:1px solid rgba(34,158,217,.15) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.6) !important;
+    }
+
+    .modal-top h3{
+      color:#126f9e !important;
+      font-weight:800 !important;
+    }
+
+    .close{
+      color:#167dad !important;
+      background:rgba(255,255,255,.48) !important;
+      border-color:rgba(34,158,217,.15) !important;
+    }
+
+    .close:hover{
+      background:rgba(255,255,255,.72) !important;
+    }
+
+    .winner-banner{
+      background:rgba(255,255,255,.34) !important;
+      border:1px solid rgba(34,158,217,.15) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.66),
+        0 8px 22px rgba(34,158,217,.07) !important;
+      animation:none !important;
+    }
+
+    .winner-banner::before{
+      display:none !important;
+    }
+
+    .winner-only{
+      font-family:"Bungee","Arial Black",sans-serif !important;
+      font-size:34px !important;
+      font-weight:400 !important;
+      line-height:1.15 !important;
+      letter-spacing:.01em !important;
+      background:linear-gradient(135deg,#0879b4 0%,#229ED9 45%,#42b9ef 100%) !important;
+      -webkit-background-clip:text !important;
+      background-clip:text !important;
+      -webkit-text-fill-color:transparent !important;
+      color:#229ED9 !important;
+      text-shadow:none !important;
+      filter:drop-shadow(0 4px 9px rgba(34,158,217,.13));
+    }
+
+    .summary .sum-card{
+      background:rgba(255,255,255,.38) !important;
+      border:1px solid rgba(34,158,217,.14) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.6) !important;
+    }
+
+    .summary .sum-card small{
+      color:#4683a4 !important;
+    }
+
+    .summary .sum-card strong{
+      color:#167dac !important;
+    }
+
+    /* Winners: strong Telegram blue, white text and white check */
+    .modal .row.found,
+    .modal.success .row.found,
+    .modal.error .row.found{
+      background:linear-gradient(135deg,#168fd0 0%,#229ED9 52%,#2AABEE 100%) !important;
+      border:1px solid rgba(8,112,165,.20) !important;
+      box-shadow:
+        0 8px 18px rgba(34,158,217,.17),
+        inset 0 1px 0 rgba(255,255,255,.18) !important;
+    }
+
+    .modal .row.found h4,
+    .modal.success .row.found h4,
+    .modal.error .row.found h4{
+      color:#ffffff !important;
+    }
+
+    .modal .row.found p,
+    .modal.success .row.found p,
+    .modal.error .row.found p{
+      color:rgba(255,255,255,.78) !important;
+    }
+
+    .modal .row.found .badge,
+    .modal .row.found .badge.hit,
+    .modal.success .row.found .badge,
+    .modal.success .row.found .badge.hit{
+      background:rgba(255,255,255,.16) !important;
+      border:1px solid rgba(255,255,255,.32) !important;
+      color:#fff !important;
+    }
+
+    .modal .row.found .badge.hit::before,
+    .modal.success .row.found .badge.hit::before{
+      color:#fff !important;
+      text-shadow:none !important;
+    }
+
+    /* Not winners: pale Telegram blue with deep Telegram-blue text */
+    .modal .row.missing,
+    .modal.success .row.missing,
+    .modal.error .row.missing,
+    .modal.error .row{
+      background:linear-gradient(135deg,#edf9ff 0%,#def3fd 100%) !important;
+      border:1px solid rgba(34,158,217,.14) !important;
+      opacity:1 !important;
+      filter:none !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.75) !important;
+    }
+
+    .modal .row.missing h4,
+    .modal.success .row.missing h4,
+    .modal.error .row.missing h4,
+    .modal.error .row h4{
+      color:#126f9f !important;
+    }
+
+    .modal .row.missing p,
+    .modal.success .row.missing p,
+    .modal.error .row.missing p,
+    .modal.error .row p{
+      color:#5790ad !important;
+    }
+
+    .modal .row.missing .badge,
+    .modal.success .row.missing .badge,
+    .modal.error .row.missing .badge,
+    .modal.error .row .badge{
+      background:#c5e9fa !important;
+      border:1px solid rgba(34,158,217,.16) !important;
+      color:#1478a7 !important;
+    }
+
+    .modal .row.missing .badge::before,
+    .modal.success .row.missing .badge::before,
+    .modal.error .row.missing .badge::before,
+    .modal.error .row .badge::before{
+      color:#1478a7 !important;
+      text-shadow:none !important;
+    }
+
+    /* Input Text Telegram icon must stay pure white */
+    .panel-head h2 > span{
+      color:#fff !important;
+      background:linear-gradient(135deg,#229ED9,#2AABEE) !important;
+    }
+
+    .panel-head h2 > span svg,
+    .panel-head h2 > span svg path{
+      color:#fff !important;
+      fill:#fff !important;
+    }
+
+  
+    /* Popup sizing and depth refinement */
+    .modal,
+    .modal.success,
+    .modal.error{
+      width:min(560px,calc(100vw - 28px)) !important;
+      max-height:min(84vh,680px) !important;
+      border:2px solid rgba(34,158,217,.28) !important;
+      box-shadow:
+        0 34px 90px rgba(31,117,167,.24),
+        0 12px 34px rgba(34,158,217,.16),
+        0 0 0 6px rgba(255,255,255,.22),
+        inset 0 1px 0 rgba(255,255,255,.82) !important;
+      border-radius:24px !important;
+    }
+
+    .modal-top{
+      padding:17px 20px 14px !important;
+    }
+
+    .winner-banner{
+      margin:14px 16px 0 !important;
+      padding:14px 16px !important;
+      border-radius:17px !important;
+    }
+
+    .summary{
+      padding:13px 16px 0 !important;
+    }
+
+    .sum-card{
+      padding:13px !important;
+      border-radius:15px !important;
+    }
+
+    .results{
+      padding:11px 16px 16px !important;
+      gap:9px !important;
+    }
+
+    .row{
+      grid-template-columns:42px 1fr !important;
+      padding:11px 12px !important;
+      border-radius:15px !important;
+      gap:11px !important;
+    }
+
+    .badge{
+      height:42px !important;
+      border-radius:12px !important;
+    }
+
+    .row h4{
+      font-size:12.5px !important;
+    }
+
+    .row p{
+      font-size:9px !important;
+    }
+
+    @media(max-width:700px){
+      .modal,
+      .modal.success,
+      .modal.error{
+        width:min(94vw,560px) !important;
+        max-height:86vh !important;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo tg-logo" aria-label="Telegram">
+          <svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true">
+            <path fill="currentColor" d="M21.8 3.3 18.7 19c-.23 1.1-.86 1.37-1.75.85l-4.72-3.48-2.28 2.2c-.25.25-.46.46-.95.46l.34-4.81 8.76-7.92c.38-.34-.08-.53-.59-.19L6.68 12.93 2.02 11.47C1.01 11.15 1 10.46 2.23 9.98L20.44 2.96c.84-.31 1.58.19 1.36.34Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Video Link Checker</h1>
+          <p>Paste your text and check which target videos are included.</p>
+        </div>
+      </div>
+      <div class="user">User: <b>Stone pigeon</b></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 style="display:flex;align-items:center;gap:8px">
+          <span style="display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#229ED9;color:#fff">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M21.8 3.3 18.7 19c-.23 1.1-.86 1.37-1.75.85l-4.72-3.48-2.28 2.2c-.25.25-.46.46-.95.46l.34-4.81 8.76-7.92c.38-.34-.08-.53-.59-.19L6.68 12.93 2.02 11.47C1.01 11.15 1 10.46 2.23 9.98L20.44 2.96c.84-.31 1.58.19 1.36.34Z"/></svg>
+          </span>
+          Input Text
+        </h2>
+        <span>3 target videos are ready to check</span>
+      </div>
+      <div class="editor">
+        <textarea id="inputText" placeholder="Paste your text here..."></textarea>
+
+        <div class="actions">
+          <div class="btns">
+            <button class="primary" id="analyzeBtn">Check Videos</button>
+            <button class="ghost" id="clearBtn">Clear</button>
+          </div>
+          <div class="charcount"><span id="charCount">0</span> characters</div>
+        </div>
+
+        <div class="links-box">
+          <div class="link-chip">
+            <b>Amazing Ideas</b>
+            <code>instagram.com/reel/Dam69dctC04</code>
+          </div>
+          <div class="link-chip">
+            <b>Shout It Out</b>
+            <code>instagram.com/reel/Da0Xmy8irdj</code>
+          </div>
+          <div class="link-chip">
+            <b>Pinocchio</b>
+            <code>instagram.com/reel/Daz8NHSKMh_</code>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <section class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="confetti-layer" id="confettiLayer"></div>
+      <div class="modal-top">
+        <div>
+          <h3 id="modalTitle">Telegram Contest Results</h3>
+        </div>
+        <button class="close" id="closeBtn" aria-label="Close">×</button>
+      </div>
+
+
+      <div class="winner-banner" id="winnerBanner">
+        <strong class="winner-only">You Won!</strong>
+      </div>
+
+      <div class="summary">
+        <div class="sum-card">
+          <small>Winning Videos</small>
+          <strong id="totalCount">0</strong>
+        </div>
+      </div>
+
+      <div class="results" id="results"></div>    </section>
+  </div>
+
+<script>
+  const targets = [
+    {
+      title: "Amazing Ideas Video",
+      url: "https://www.instagram.com/reel/Dam69dctC04/?igsh=MXc2a2dqZDVuZTlteg==",
+      matcher: /(?:https?:\/\/)?(?:www\.)?instagram\.com\/reel\/Dam69dctC04\/?(?:\?[^\s<>"']*)?/gi
+    },
+    {
+      title: "Shout It Out Video",
+      url: "https://www.instagram.com/reel/Da0Xmy8irdj/?igsh=b2FxOGNiZ21rcnEw",
+      matcher: /(?:https?:\/\/)?(?:www\.)?instagram\.com\/reel\/Da0Xmy8irdj\/?(?:\?[^\s<>"']*)?/gi
+    },
+    {
+      title: "Pinocchio Video",
+      url: "https://www.instagram.com/reel/Daz8NHSKMh_/?igsh=amg3dTF4eTNoOWN4",
+      matcher: /(?:https?:\/\/)?(?:www\.)?instagram\.com\/reel\/Daz8NHSKMh_\/?(?:\?[^\s<>"']*)?/gi
+    }
+  ];
+
+  const input = document.getElementById("inputText");
+  const analyzeBtn = document.getElementById("analyzeBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const overlay = document.getElementById("overlay");
+  const closeBtn = document.getElementById("closeBtn");
+  const results = document.getElementById("results");
+  const totalCount = document.getElementById("totalCount");
+  const charCount = document.getElementById("charCount");
+  const resultModal = document.getElementById("resultModal");
+  const confettiLayer = document.getElementById("confettiLayer");
+  const modalTitle = document.getElementById("modalTitle");
+
+  function formatNumber(value) {
+    return Number(value).toLocaleString("en-US");
+  }
+
+  input.addEventListener("input", () => {
+    charCount.textContent = formatNumber(input.value.length);
+  });
+
+  function launchConfetti() {
+    confettiLayer.innerHTML = "";
+    const palette = ["#70f7b1", "#ffffff", "#ffe56b", "#ff7abf", "#74b9ff", "#b68cff"];
+
+    for (let i = 0; i < 70; i++) {
+      const piece = document.createElement("i");
+      piece.className = "confetti";
+      piece.style.left = `${Math.random() * 100}%`;
+      piece.style.background = palette[Math.floor(Math.random() * palette.length)];
+      piece.style.animationDuration = `${2.8 + Math.random() * 2.7}s`;
+      piece.style.animationDelay = `${Math.random() * 0.9}s`;
+      piece.style.setProperty("--drift", `${(Math.random() * 180) - 90}px`);
+      piece.style.setProperty("--spin", `${(Math.random() * 1080) - 540}deg`);
+      piece.style.width = `${7 + Math.random() * 6}px`;
+      piece.style.height = `${10 + Math.random() * 10}px`;
+      confettiLayer.appendChild(piece);
+    }
+
+    window.setTimeout(() => {
+      confettiLayer.innerHTML = "";
+    }, 6200);
+  }
+
+  function analyze() {
+    const text = input.value;
+    let total = 0;
+    results.innerHTML = "";
+
+    targets.forEach((item) => {
+      const matches = text.match(item.matcher) || [];
+      const count = matches.length;
+      total += count;
+
+      const row = document.createElement("div");
+      row.className = `row ${count > 0 ? "found" : "missing"}`;
+      row.innerHTML = `
+        <div class="badge ${count > 0 ? "hit" : ""}" aria-label="${count > 0 ? "Found" : "Not found"}"></div>
+        <div>
+          <h4>${item.title}</h4>
+          <p>${item.url}</p>
+        </div>
+      `;
+      results.appendChild(row);
+    });
+
+    totalCount.textContent = formatNumber(total);
+    resultModal.classList.remove("success", "error");
+
+    if (total > 0) {
+      resultModal.classList.add("success");
+      modalTitle.textContent = "Telegram Contest Results";
+      launchConfetti();
+    } else {
+      resultModal.classList.add("error");
+      modalTitle.textContent = "Telegram Contest Results";
+      confettiLayer.innerHTML = "";
+    }
+
+    overlay.classList.add("show");
+    overlay.setAttribute("aria-hidden", "false");
+  }
+
+  function closeModal() {
+    confettiLayer.innerHTML = "";
+    overlay.classList.remove("show");
+    overlay.setAttribute("aria-hidden", "true");
+  }
+
+  analyzeBtn.addEventListener("click", analyze);
+
+  clearBtn.addEventListener("click", () => {
+    input.value = "";
+    charCount.textContent = "0";
+    input.focus();
+  });
+
+  closeBtn.addEventListener("click", closeModal);
+
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) {
+      closeModal();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeModal();
+    }
+
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      analyze();
+    }
+  });
+</script>
+</body>
+</html>

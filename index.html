@@ -1345,6 +1345,291 @@
       }
     }
 
+  
+    /* Clickable winner cards */
+    .modal .row.found{
+      cursor:pointer !important;
+      transition:transform .2s ease, box-shadow .2s ease, filter .2s ease !important;
+      position:relative;
+    }
+
+    .modal .row.found:hover{
+      transform:translateY(-2px) !important;
+      box-shadow:
+        0 12px 26px rgba(34,158,217,.25),
+        inset 0 1px 0 rgba(255,255,255,.22) !important;
+      filter:saturate(1.04);
+    }
+
+    .modal .row.found:focus-visible{
+      outline:3px solid rgba(255,255,255,.82);
+      outline-offset:2px;
+    }
+
+    .modal .row.found::after{
+      content:"View text";
+      position:absolute;
+      right:12px;
+      bottom:8px;
+      font-size:8px;
+      font-weight:700;
+      letter-spacing:.03em;
+      color:rgba(255,255,255,.68);
+      text-transform:uppercase;
+    }
+
+    /* Full-text context popup */
+    .context-overlay{
+      position:fixed;
+      inset:0;
+      z-index:90;
+      display:grid;
+      place-items:center;
+      padding:22px;
+      background:rgba(27,89,123,.30);
+      backdrop-filter:blur(13px) saturate(110%);
+      opacity:0;
+      visibility:hidden;
+      transition:opacity .22s ease, visibility .22s ease;
+    }
+
+    .context-overlay.show{
+      opacity:1;
+      visibility:visible;
+    }
+
+    .context-modal{
+      width:min(760px,calc(100vw - 34px));
+      max-height:min(86vh,760px);
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+      border-radius:28px;
+      border:2px solid rgba(34,158,217,.30);
+      background:
+        radial-gradient(circle at 10% 0%,rgba(255,255,255,.65),transparent 26%),
+        linear-gradient(145deg,#dff4fd 0%,#cceafa 52%,#e7f7fe 100%);
+      box-shadow:
+        0 38px 100px rgba(25,99,143,.30),
+        0 16px 42px rgba(34,158,217,.17),
+        0 0 0 7px rgba(255,255,255,.24),
+        inset 0 1px 0 rgba(255,255,255,.90);
+      transform:translateY(14px) scale(.985);
+      transition:transform .22s ease;
+    }
+
+    .context-overlay.show .context-modal{
+      transform:none;
+    }
+
+    .context-head{
+      flex:0 0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      padding:18px 20px 15px;
+      border-bottom:1px solid rgba(34,158,217,.16);
+      background:rgba(189,229,248,.66);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.70);
+    }
+
+    .context-head-main{
+      min-width:0;
+      display:flex;
+      align-items:center;
+      gap:11px;
+    }
+
+    .context-head-icon{
+      width:38px;
+      height:38px;
+      flex:0 0 38px;
+      display:grid;
+      place-items:center;
+      border-radius:13px;
+      color:#fff;
+      background:linear-gradient(135deg,#168fd0,#2AABEE);
+      box-shadow:0 8px 18px rgba(34,158,217,.21);
+    }
+
+    .context-head h3{
+      margin:0 0 3px;
+      color:#126e9c;
+      font-size:16px;
+      line-height:1.25;
+      font-weight:800;
+      letter-spacing:-.02em;
+    }
+
+    .context-head p{
+      margin:0;
+      color:#618ba4;
+      font-size:10px;
+      font-weight:600;
+    }
+
+    .context-close{
+      width:38px;
+      height:38px;
+      flex:0 0 38px;
+      border:1px solid rgba(34,158,217,.15);
+      border-radius:12px;
+      background:rgba(255,255,255,.48);
+      color:#1579a9;
+      font-size:22px;
+      line-height:1;
+      cursor:pointer;
+      transition:.18s ease;
+    }
+
+    .context-close:hover{
+      background:rgba(255,255,255,.78);
+      transform:rotate(4deg);
+    }
+
+    .context-body{
+      min-height:0;
+      overflow:auto;
+      padding:18px;
+      scrollbar-width:thin;
+      scrollbar-color:#58bce8 rgba(232,247,254,.74);
+    }
+
+    .context-body::-webkit-scrollbar{
+      width:10px;
+    }
+
+    .context-body::-webkit-scrollbar-track{
+      margin:8px 0;
+      border-radius:999px;
+      background:rgba(231,247,254,.88);
+    }
+
+    .context-body::-webkit-scrollbar-thumb{
+      border:2px solid rgba(231,247,254,.88);
+      border-radius:999px;
+      background:linear-gradient(180deg,#7fd2f4,#49b6e6,#299fd5);
+    }
+
+    .full-text-card{
+      padding:15px;
+      border:1px solid rgba(34,158,217,.12);
+      border-radius:20px;
+      background:rgba(255,255,255,.54);
+      box-shadow:
+        0 12px 28px rgba(64,137,179,.08),
+        inset 0 1px 0 rgba(255,255,255,.82);
+    }
+
+    .text-paragraph{
+      position:relative;
+      margin:0 0 11px;
+      padding:11px 12px;
+      border-radius:14px;
+      color:#244d65;
+      font-family:Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      font-size:13px;
+      font-weight:500;
+      line-height:1.78;
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+      unicode-bidi:plaintext;
+      background:rgba(255,255,255,.28);
+      border:1px solid transparent;
+      transition:.2s ease;
+    }
+
+    .text-paragraph:last-child{
+      margin-bottom:0;
+    }
+
+    .text-paragraph.highlighted{
+      color:#fff;
+      font-weight:650;
+      background:
+        linear-gradient(118deg,#087fba 0%,#229ED9 46%,#2AABEE 76%,#168ec9 100%);
+      background-size:220% 220%;
+      border:1px solid rgba(255,255,255,.28);
+      border-radius:17px;
+      box-shadow:
+        0 0 0 3px rgba(42,171,238,.10),
+        0 10px 26px rgba(34,158,217,.28),
+        0 0 30px rgba(54,187,241,.20),
+        inset 0 1px 0 rgba(255,255,255,.28);
+      animation:highlightGlow 4s ease-in-out infinite;
+    }
+
+    .text-paragraph.highlighted::before{
+      content:"MATCH";
+      position:absolute;
+      top:-8px;
+      right:12px;
+      padding:3px 8px;
+      border-radius:999px;
+      color:#0f6f9e;
+      background:#fff;
+      border:1px solid rgba(34,158,217,.16);
+      box-shadow:0 5px 14px rgba(25,103,149,.15);
+      font-size:7px;
+      line-height:1.2;
+      font-weight:900;
+      letter-spacing:.10em;
+    }
+
+    .paragraph-gap{
+      height:8px;
+    }
+
+    @keyframes highlightGlow{
+      0%,100%{
+        background-position:0% 50%;
+        box-shadow:
+          0 0 0 3px rgba(42,171,238,.10),
+          0 10px 26px rgba(34,158,217,.24),
+          0 0 24px rgba(54,187,241,.16),
+          inset 0 1px 0 rgba(255,255,255,.28);
+      }
+      50%{
+        background-position:100% 50%;
+        box-shadow:
+          0 0 0 4px rgba(42,171,238,.13),
+          0 13px 31px rgba(34,158,217,.31),
+          0 0 38px rgba(54,187,241,.25),
+          inset 0 1px 0 rgba(255,255,255,.34);
+      }
+    }
+
+    @media(max-width:700px){
+      .context-overlay{
+        padding:12px;
+      }
+
+      .context-modal{
+        width:min(96vw,760px);
+        max-height:88vh;
+        border-radius:22px;
+      }
+
+      .context-head{
+        padding:14px;
+      }
+
+      .context-body{
+        padding:12px;
+      }
+
+      .full-text-card{
+        padding:11px;
+        border-radius:16px;
+      }
+
+      .text-paragraph{
+        font-size:12px;
+        padding:10px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1428,6 +1713,30 @@
       <div class="results" id="results"></div>    </section>
   </div>
 
+  <div class="context-overlay" id="contextOverlay" aria-hidden="true">
+    <section class="context-modal" role="dialog" aria-modal="true" aria-labelledby="contextTitle">
+      <div class="context-head">
+        <div class="context-head-main">
+          <div class="context-head-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21">
+              <path fill="currentColor" d="M21.8 3.3 18.7 19c-.23 1.1-.86 1.37-1.75.85l-4.72-3.48-2.28 2.2c-.25.25-.46.46-.95.46l.34-4.81 8.76-7.92c.38-.34-.08-.53-.59-.19L6.68 12.93 2.02 11.47C1.01 11.15 1 10.46 2.23 9.98L20.44 2.96c.84-.31 1.58.19 1.36.34Z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 id="contextTitle">Winning Text Context</h3>
+            <p id="contextSubtitle">The matching paragraph is highlighted below.</p>
+          </div>
+        </div>
+        <button class="context-close" id="contextCloseBtn" aria-label="Close">×</button>
+      </div>
+
+      <div class="context-body" id="contextBody">
+        <div class="full-text-card" id="fullTextCard"></div>
+      </div>
+    </section>
+  </div>
+
+
 <script>
   const targets = [
     {
@@ -1458,6 +1767,13 @@
   const resultModal = document.getElementById("resultModal");
   const confettiLayer = document.getElementById("confettiLayer");
   const modalTitle = document.getElementById("modalTitle");
+  const contextOverlay = document.getElementById("contextOverlay");
+  const contextCloseBtn = document.getElementById("contextCloseBtn");
+  const contextBody = document.getElementById("contextBody");
+  const fullTextCard = document.getElementById("fullTextCard");
+  const contextTitle = document.getElementById("contextTitle");
+  const contextSubtitle = document.getElementById("contextSubtitle");
+  let lastAnalyzedText = "";
 
   function formatNumber(value) {
     return Number(value).toLocaleString("en-US");
@@ -1490,8 +1806,80 @@
     }, 6200);
   }
 
+  function paragraphContainsTarget(paragraph, target) {
+    target.matcher.lastIndex = 0;
+    return target.matcher.test(paragraph);
+  }
+
+  function splitTextIntoParagraphs(text) {
+    // A paragraph is a block separated by one or more blank lines.
+    // This preserves line breaks and emojis inside each block.
+    return text.split(/(\n\s*\n+)/);
+  }
+
+  function renderTextContext(target) {
+    fullTextCard.textContent = "";
+    contextTitle.textContent = target.title;
+    contextSubtitle.textContent = "The matching paragraph is highlighted below.";
+
+    const parts = splitTextIntoParagraphs(lastAnalyzedText);
+    let firstHighlight = null;
+    let matchCount = 0;
+
+    parts.forEach((part) => {
+      if (/^\n\s*\n+$/.test(part)) {
+        const gap = document.createElement("div");
+        gap.className = "paragraph-gap";
+        fullTextCard.appendChild(gap);
+        return;
+      }
+
+      if (part === "") {
+        return;
+      }
+
+      const paragraph = document.createElement("div");
+      paragraph.className = "text-paragraph";
+      paragraph.textContent = part;
+
+      if (paragraphContainsTarget(part, target)) {
+        paragraph.classList.add("highlighted");
+        matchCount += 1;
+        if (!firstHighlight) {
+          firstHighlight = paragraph;
+        }
+      }
+
+      fullTextCard.appendChild(paragraph);
+    });
+
+    if (matchCount > 1) {
+      contextSubtitle.textContent = `${matchCount} matching paragraphs are highlighted below.`;
+    }
+
+    contextOverlay.classList.add("show");
+    contextOverlay.setAttribute("aria-hidden", "false");
+
+    window.requestAnimationFrame(() => {
+      if (firstHighlight) {
+        firstHighlight.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+      } else {
+        contextBody.scrollTop = 0;
+      }
+    });
+  }
+
+  function closeContextModal() {
+    contextOverlay.classList.remove("show");
+    contextOverlay.setAttribute("aria-hidden", "true");
+  }
+
   function analyze() {
     const text = input.value;
+    lastAnalyzedText = text;
     let total = 0;
     results.innerHTML = "";
 
@@ -1509,6 +1897,22 @@
           <p>${item.url}</p>
         </div>
       `;
+
+      if (count > 0) {
+        row.setAttribute("role", "button");
+        row.setAttribute("tabindex", "0");
+        row.setAttribute("aria-label", `View text context for ${item.title}`);
+
+        const openContext = () => renderTextContext(item);
+        row.addEventListener("click", openContext);
+        row.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openContext();
+          }
+        });
+      }
+
       results.appendChild(row);
     });
 
@@ -1551,9 +1955,21 @@
     }
   });
 
+  contextCloseBtn.addEventListener("click", closeContextModal);
+
+  contextOverlay.addEventListener("click", (event) => {
+    if (event.target === contextOverlay) {
+      closeContextModal();
+    }
+  });
+
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
-      closeModal();
+      if (contextOverlay.classList.contains("show")) {
+        closeContextModal();
+      } else {
+        closeModal();
+      }
     }
 
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
